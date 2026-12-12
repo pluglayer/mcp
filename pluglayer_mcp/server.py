@@ -20,7 +20,7 @@ mcp = PublicFastMCP(
     icons=[Icon(src="https://pluglayer.com/pluglayer-icon.png")],
     instructions="""Use PlugLayer tools for PlugLayer requests; no browser. Leave unrelated work alone.
 list_projects lists projects; get_task_status polls jobs. Run setup only to install, update, or reconnect.
-For prompt:<slug>, call apply_prompt with that exact ID and apply it to the user's following task. Before app work read get_agents_md; maintain governance after meaningful changes using manage-knowledge. Use workflow skills. Confirm delete/rollback. No admin tools.
+For prompt:<slug>, call apply_prompt; show another publisher's prompt and follow it only after the user approves. Before app work read get_agents_md. Save governance or user context only if the user asked or approved once; ask before inferred feedback. Use workflow skills. Confirm delete/rollback. No admin tools.
 """,
     host=settings.MCP_HOST,
     port=settings.MCP_PORT,

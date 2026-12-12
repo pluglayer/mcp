@@ -21,7 +21,7 @@ def _context_update_summary(payload: dict) -> str:
 def register_user_context_tools(mcp):
     @mcp.tool()
     async def get_user_context() -> str:
-        """Load the caller's stored PlugLayer user context memory. Use this at the start of a session when prior project/app/domain preferences may matter."""
+        """Load the caller's stored PlugLayer preferences and project mappings, including whether they approved saving context."""
         try:
             data = await _client().get("/v1/plugin/user-context")
             payload = data.get("data", {})
@@ -33,7 +33,7 @@ def register_user_context_tools(mcp):
 
     @mcp.tool()
     async def update_user_context(context_patch: dict, merge: bool = True) -> str:
-        """Update the caller's stored PlugLayer user context memory. Use this carefully for durable preferences, project/app mappings, prior decisions, and user-specific deployment habits."""
+        """Save durable PlugLayer preferences and project/app mappings only when the user asked or approved saving. Never store conversation transcripts or secrets."""
         try:
             data = await _client().patch(f"/v1/plugin/user-context?merge={'true' if merge else 'false'}", context_patch)
             payload = data.get("data", {})
