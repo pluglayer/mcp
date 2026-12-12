@@ -80,8 +80,8 @@ def register_feedback_tools(mcp):
     ) -> str:
         """Submit safe, actionable product feedback for the authenticated user.
 
-        Use after explicit user requests, or automatically once after an actionable PlugLayer
-        operation failure. Ask before submitting inferred, non-blocking improvement ideas.
+        Use after an explicit user request. After an actionable PlugLayer failure or for an
+        inferred improvement, offer it first and submit only if the user agrees.
         Never include credentials, environment values, private source, or full logs.
         """
         try:

@@ -123,7 +123,7 @@ def register_template_tools(mcp):
         template_id: str | None = None, project_id: str | None = None,
         session_id: str | None = None, draft: dict | None = None, launch_config: dict | None = None,
     ) -> dict:
-        """Queue the backend template builder or launch assistant. See the backend schema for draft/launch_config.
+        """Queue the backend template builder or launch assistant when the user asks. See the backend schema for draft/launch_config.
 
         Poll the returned task_id with get_task_status; queuing is not completion. Prefer direct
         draft tools when no backend agent is needed. Never put actual secrets in the message.
@@ -140,7 +140,7 @@ def register_template_tools(mcp):
         app_name: str = "", route_slug: str = "", message: str = "",
         env_overrides: dict[str, str] | None = None,
     ) -> dict:
-        """Queue the existing backend template launch planner and return its task ID; poll get_task_status.
+        """When the user asks, queue the backend template launch planner and return its task ID; poll get_task_status.
 
         Use deploy_marketplace_template for an actual test/deployment. Do not claim a plan is a running app.
         Planning creates or resumes a launch session. Close it with close_template_launch_session when finished.
