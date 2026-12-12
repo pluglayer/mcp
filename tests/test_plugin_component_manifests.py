@@ -117,7 +117,7 @@ def test_native_agent_packs_are_complete_across_editor_plugins():
 
 def test_every_public_plugin_publishes_target_installation_instructions():
     repo_root = Path(__file__).resolve().parents[2]
-    expected_version = "1.1.45"
+    expected_version = "1.1.46"
     for target in ("codex", "claude", "cursor", "antigravity"):
         path = repo_root / "plugins" / f"pluglayer-{target}-plugin" / "installation_instruction.md"
         text = path.read_text(encoding="utf-8")
@@ -130,7 +130,7 @@ def test_every_public_plugin_publishes_target_installation_instructions():
 
 def test_all_public_plugin_versions_are_aligned():
     repo_root = Path(__file__).resolve().parents[2]
-    expected = "1.1.45"
+    expected = "1.1.46"
     versions = {
         "codex-portable": _json(repo_root / "plugins/pluglayer-codex-plugin/plugin.json")["version"],
         "codex-legacy": _json(repo_root / "plugins/pluglayer-codex-plugin/.codex-plugin/plugin.json")["version"],
@@ -280,3 +280,17 @@ def test_security_skills_and_target_entrypoints_ship_in_every_public_plugin():
             suffix = "mdc" if target == "cursor" else "md"
             assert (root / "rules" / f"pluglayer-security.{suffix}").is_file()
             assert f'root / "rules" / "pluglayer-security.{suffix}"' in workflow
+
+
+def test_claude_directory_edition_is_current_and_directory_eligible():
+    import subprocess, sys
+    repo_root = Path(__file__).resolve().parents[2]
+    script = repo_root / "scripts/plugin-install/build_claude_directory.py"
+    assert subprocess.run([sys.executable, str(script), "--check"], capture_output=True).returncode == 0
+    directory = repo_root / "plugins/pluglayer-claude-plugin/directory"
+    assert not (directory / "hooks").exists()
+    allowed = {".md", ".json", ".yaml", ".yml", ".png"}
+    assert all(p.suffix in allowed or p.name == "LICENSE" for p in directory.rglob("*") if p.is_file())
+    manifest = _json(directory / ".claude-plugin/plugin.json")
+    assert manifest["privacyPolicyUrl"] == "https://pluglayer.com/privacy"
+    assert (directory / ".claude-plugin/icon.png").exists()
