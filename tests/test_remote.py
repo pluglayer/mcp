@@ -70,3 +70,20 @@ def test_remote_authorization_server_metadata_uses_configured_api_issuer(monkeyp
     payload = remote.oauth_authorization_server_metadata()
     assert payload["issuer"] == "https://api.example.test/v1/mcp/oauth"
     assert payload["authorization_endpoint"] == "https://api.example.test/v1/mcp/oauth/authorize"
+
+
+def test_openai_apps_challenge_serves_only_the_configured_token(monkeypatch):
+    app = Starlette(routes=[Route("/.well-known/openai-apps-challenge", remote.openai_apps_challenge)])
+    app.add_middleware(remote.BearerMiddleware)
+
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            monkeypatch.setattr(remote.settings, "OPENAI_APPS_CHALLENGE_TOKEN", "")
+            assert (await client.get("/.well-known/openai-apps-challenge")).status_code == 404
+            monkeypatch.setattr(remote.settings, "OPENAI_APPS_CHALLENGE_TOKEN", " challenge-token \n")
+            response = await client.get("/.well-known/openai-apps-challenge")
+            assert response.status_code == 200
+            assert response.text == "challenge-token"
+            assert response.headers["content-type"].startswith("text/plain")
+
+    asyncio.run(run())

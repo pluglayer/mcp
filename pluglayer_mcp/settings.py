@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     MCP_PORT: int = 0
     MCP_OAUTH_ISSUER: str = ""
     MCP_RESOURCE_URL: str = ""
+    # Public, non-secret token from the OpenAI plugin portal's domain check.
+    OPENAI_APPS_CHALLENGE_TOKEN: str = ""
     DEBUG: bool = False
 
     model_config = SettingsConfigDict(env_file=".env")
