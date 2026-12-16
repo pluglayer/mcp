@@ -6,7 +6,7 @@ import os
 from urllib.parse import urlsplit, urlunsplit
 
 import uvicorn
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, PlainTextResponse
 
 from pluglayer_mcp.credentials import reset_remote_api_key, set_remote_api_key
 from pluglayer_mcp.server import mcp
@@ -30,6 +30,14 @@ def oauth_authorization_server_metadata() -> dict[str, object]:
         "authorization_response_iss_parameter_supported": True,
         "scopes_supported": ["pluglayer.read", "pluglayer.write"],
     }
+
+
+async def openai_apps_challenge(_request):
+    """Serve the OpenAI plugin portal's domain-verification token as plain text."""
+    token = (settings.OPENAI_APPS_CHALLENGE_TOKEN or "").strip()
+    if not token:
+        return PlainTextResponse("Not Found", status_code=404)
+    return PlainTextResponse(token, headers={"Cache-Control": "no-store"})
 
 
 class BearerMiddleware:
@@ -133,6 +141,7 @@ def serve() -> None:
     app.add_route("/healthz", health, methods=["GET"])
     app.add_route("/.well-known/oauth-protected-resource", resource_metadata, methods=["GET"])
     app.add_route("/.well-known/oauth-authorization-server", authorization_server_metadata, methods=["GET"])
+    app.add_route("/.well-known/openai-apps-challenge", openai_apps_challenge, methods=["GET"])
     app.add_middleware(BearerMiddleware)
     host = os.environ.get("MCP_HOST", "0.0.0.0")
     port = int(os.environ.get("MCP_PORT", str(settings.MCP_PORT or 8787)))
